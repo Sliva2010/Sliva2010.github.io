@@ -1,0 +1,212 @@
+---
+import '../styles/global.css';
+import { contactMessage, site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+}
+
+const { title, description = site.description, path = '/' } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const canonical = new URL(path, Astro.site).toString();
+const ogImage = new URL('/og.png', Astro.site).toString();
+const isHome = path === '/';
+const nav = [
+  { href: '/#work', label: 'Работы' },
+  { href: '/#services', label: 'Услуги' },
+  { href: '/#process', label: 'Как работаю' },
+  { href: '/#about', label: 'Обо мне' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  email: `mailto:${site.email}`,
+  url: Astro.site?.toString(),
+  sameAs: [site.github, site.telegramUrl],
+};
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4f5f7" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Перейти к содержанию</a>
+    <header class="nav">
+      <div class="wrap nav-row">
+        <a class="brand" href="/" aria-label="Вячеслав Маркешкин — на главную">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Вячеслав Маркешкин</span>
+        </a>
+        <nav aria-label="Разделы">
+          <ul>
+            {nav.map((item) => <li><a href={isHome ? item.href.slice(1) : item.href}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+        <a class="btn btn-primary nav-cta" href={`${site.telegramUrl}?text=${contactMessage}`} rel="noopener">
+          Написать в Telegram
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="wrap footer-row">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span class="footer-links">
+          <a class="link" href={site.telegramUrl} rel="noopener">Telegram</a>
+          <a class="link" href={`mailto:${site.email}`}>Почта</a>
+          <a class="link" href={site.github} rel="noopener">GitHub</a>
+          <a class="link" href="https://github.com/Sliva2010/Sliva2010.github.io" rel="noopener">Код сайта</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .skip:focus {
+    top: 12px;
+  }
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(244 245 247 / 0.82);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .nav {
+      background: var(--paper);
+    }
+  }
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--ink);
+    position: relative;
+  }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3fd38e;
+  }
+  nav {
+    margin-left: auto;
+  }
+  nav ul {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 15px;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  nav a:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .nav-cta {
+    min-height: 42px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+  @media (max-width: 920px) {
+    nav {
+      display: none;
+    }
+    .nav-cta {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand span:last-child {
+      display: none;
+    }
+  }
+  .footer {
+    margin-top: clamp(56px, 7vw, 88px);
+    border-top: 1px solid var(--line);
+    padding-block: 28px 36px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: space-between;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+</style>

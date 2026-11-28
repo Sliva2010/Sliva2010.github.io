@@ -1,0 +1,591 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photo.jpg';
+import CaseVisual from '../components/CaseVisual.astro';
+import ChatDemo from '../components/ChatDemo.astro';
+import { cases } from '../data/cases';
+import { contactMessage, site } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const tg = `${site.telegramUrl}?text=${contactMessage}`;
+
+const services = [
+  {
+    title: 'Telegram-бот для записи и заявок',
+    text: 'Запись к мастерам, приём заявок и заказов, напоминания клиентам, уведомления и отчёты администратору.',
+    price: 'от 25 000 ₽',
+    time: 'от 7 дней',
+  },
+  {
+    title: 'ИИ-консультант на сайт или в Telegram',
+    text: 'Отвечает клиентам по вашим прайсам и правилам со ссылкой на источник, сложные вопросы передаёт менеджеру.',
+    price: 'от 30 000 ₽',
+    time: 'от 10 дней',
+  },
+  {
+    title: 'Лендинг с приёмом заявок',
+    text: 'Быстрая страница под рекламу или визитка бизнеса. Заявки сразу приходят в Telegram или таблицу.',
+    price: 'от 15 000 ₽',
+    time: 'от 5 дней',
+  },
+  {
+    title: 'Интеграции и ИИ-агенты',
+    text: 'Связка с Google Таблицами, CRM и 1С, MCP-серверы, чтобы ваши ИИ-инструменты работали с данными компании.',
+    price: 'по задаче',
+    time: 'обсудим',
+  },
+];
+
+const steps = [
+  {
+    title: 'Разбираемся в задаче',
+    text: 'Вы рассказываете, где теряете время или клиентов. Я предлагаю решение, называю цену и срок. Это бесплатно.',
+  },
+  {
+    title: 'Показываю рабочую версию',
+    text: 'Через несколько дней — бот или сайт, который можно потрогать, а не презентация. Правим по вашим замечаниям.',
+  },
+  {
+    title: 'Запускаем',
+    text: 'Подключаю к вашим каналам, настраиваю сервер, проверяю на реальных сценариях вместе с вами.',
+  },
+  {
+    title: 'Передаю всё вам',
+    text: 'Исходный код, доступы и инструкция остаются у вас. Доработки и поддержка — по договорённости.',
+  },
+];
+---
+
+<Base>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Беру новые проекты</p>
+      <h1>Боты и ИИ‑помощники, которые принимают заявки, пока вы работаете</h1>
+      <p class="lead">
+        Я Вячеслав Маркешкин, разработчик. Делаю Telegram-ботов, сайты и ИИ-консультантов для малого бизнеса: запись
+        клиентов, ответы на вопросы, заявки и отчёты — без ручной рутины.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={tg} rel="noopener">
+          Обсудить задачу в Telegram
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-ghost" href="#work">Посмотреть работы</a>
+      </div>
+      <div class="hero-me">
+        <Image src={photo} alt="" widths={[56, 112]} sizes="56px" class="hero-avatar" loading="eager" />
+        <p>
+          Отвечаю лично: <a class="link" href={site.telegramUrl} rel="noopener">@{site.telegram}</a>
+          <span class="sep" aria-hidden="true">·</span>
+          <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </div>
+    </div>
+    <div class="hero-demo">
+      <ChatDemo />
+      <p class="demo-caption mono">
+        Реальный сценарий из моего бота записи&nbsp;·
+        <a class="link" href={site.demoBot} rel="noopener">попробовать в Telegram</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="work" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 class="h2" id="work-title">Работы</h2>
+      <p class="lead">
+        Каждый проект — работающий код с тестами и автоматической проверкой, а не макет. Код открыт: можно посмотреть,
+        как всё устроено внутри.
+      </p>
+    </div>
+    <ol class="cases">
+      {
+        cases.map((c) => (
+          <li class="case">
+            <div class="case-info">
+              <p class="eyebrow">{c.kind}</p>
+              <h3 class="case-title">
+                <a href={`/work/${c.slug}/`}>{c.title}</a>
+              </h3>
+              <p class="case-summary">{c.summary}</p>
+              <ul class="case-points">
+                {c.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+              <p class="case-facts mono">
+                {c.facts.map((f) => (
+                  <span>
+                    <span class="check" aria-hidden="true">
+                      ✓
+                    </span>
+                    {f}
+                  </span>
+                ))}
+              </p>
+              <ul class="case-stack" aria-label="Технологии">
+                {c.stack.map((s) => (
+                  <li class="tag">{s}</li>
+                ))}
+              </ul>
+              <p class="case-links">
+                <a class="btn btn-ghost case-more" href={`/work/${c.slug}/`}>
+                  Подробнее о проекте
+                </a>
+                {c.links.map((l) => (
+                  <a class="link" href={l.href} rel="noopener">
+                    {l.label} ↗
+                  </a>
+                ))}
+              </p>
+            </div>
+            <div class="case-visual">
+              <CaseVisual slug={c.slug} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap" id="services" aria-labelledby="services-title">
+    <div class="section-head">
+      <h2 class="h2" id="services-title">Что могу сделать для вас</h2>
+      <p class="lead">
+        Цены — ориентир. Точную смету назову после короткого разговора о задаче: часто готовое решение из моих проектов
+        можно адаптировать, и это дешевле разработки с нуля.
+      </p>
+    </div>
+    <ul class="services">
+      {
+        services.map((s) => (
+          <li class="service">
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <p class="service-price">
+              <b>{s.price}</b>
+              <span class="mono">{s.time}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section wrap" id="process" aria-labelledby="process-title">
+    <div class="section-head">
+      <h2 class="h2" id="process-title">Как работаю</h2>
+    </div>
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <span class="step-n mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap about" id="about" aria-labelledby="about-title">
+    <div class="about-photo">
+      <Image
+        src={photo}
+        alt="Вячеслав Маркешкин"
+        widths={[480, 720, 960]}
+        sizes="(max-width: 900px) 90vw, 460px"
+        loading="lazy"
+      />
+    </div>
+    <div class="about-text">
+      <h2 class="h2" id="about-title">Привет, я Вячеслав</h2>
+      <p>
+        Пишу на Python, TypeScript и Flutter. Своё первое приложение — ИИ-репетитора ZINK — довёл от идеи до публикации в
+        RuStore. Теперь делаю то же для бизнеса: беру рутину, которая съедает время владельца и администраторов, и
+        превращаю её в бота или сервис, который работает сам.
+      </p>
+      <p>
+        Пользуюсь ИИ как инструментом, а не заменой инженерии. У каждого проекта есть тесты, автоматическая проверка кода и
+        честный список ограничений — вы заранее знаете, что решение умеет, а что нет.
+      </p>
+      <ul class="about-facts">
+        <li><b>Python</b><span>aiogram, FastAPI, SQLAlchemy</span></li>
+        <li><b>TypeScript</b><span>MCP, Node.js, Astro</span></li>
+        <li><b>Flutter</b><span>Android-приложения</span></li>
+        <li><b>ИИ</b><span>GigaChat, RAG, ИИ-агенты</span></li>
+      </ul>
+      <p><a class="link" href={site.github} rel="noopener">Все проекты на GitHub ↗</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="contact" aria-labelledby="contact-title">
+    <div class="contact">
+      <h2 class="h2" id="contact-title">Расскажите о задаче — предложу решение</h2>
+      <p class="lead">
+        Опишите в паре предложений, что хотите автоматизировать. Отвечу, как это сделать, сколько стоит и сколько займёт.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary btn-light" href={tg} rel="noopener">
+          Написать в Telegram · @{site.telegram}
+        </a>
+        <a class="btn btn-ghost btn-ghost-dark" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Первый экран */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    min-height: min(calc(100svh - 68px), 900px);
+    padding-block: clamp(32px, 6vh, 72px);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 3.7vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    margin: 20px 0 22px;
+    max-width: 20ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .hero-me {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .hero-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .sep {
+    margin: 0 6px;
+  }
+  .hero-demo {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+  }
+  .demo-caption {
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+  }
+
+  /* Заголовки секций */
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 24px clamp(32px, 5vw, 72px);
+    align-items: end;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+
+  /* Кейсы */
+  .cases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(20px, 3vw, 28px);
+  }
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-box);
+    padding: clamp(14px, 1.6vw, 18px);
+  }
+  .case:nth-child(even) .case-visual {
+    order: -1;
+  }
+  .case-info {
+    padding: clamp(10px, 2.2vw, 28px) clamp(6px, 1.4vw, 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .case-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.5vw, 32px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .case-title a {
+    text-decoration: none;
+  }
+  .case-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--accent);
+  }
+  .case-summary {
+    color: var(--ink-2);
+  }
+  .case-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .case-points li {
+    padding-left: 22px;
+    position: relative;
+  }
+  .case-points li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 10px;
+    height: 1.5px;
+    background: var(--ink);
+  }
+  .case-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    color: var(--accent-text);
+  }
+  .check {
+    margin-right: 6px;
+  }
+  .case-stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .case-stack .tag {
+    background: var(--paper);
+  }
+  .case-links {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    font-size: 15px;
+  }
+  .case-more {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .case-visual {
+    min-height: 100%;
+  }
+
+  /* Услуги */
+  .services {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .service {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) 150px;
+    gap: 12px clamp(24px, 4vw, 56px);
+    align-items: baseline;
+    padding-block: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .service h3 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .service p {
+    color: var(--muted);
+  }
+  .service-price {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .service-price b {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  /* Процесс */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .step {
+    position: relative;
+    padding: 24px 22px 26px;
+    border-radius: var(--r-box);
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .step-n {
+    color: var(--accent-text);
+  }
+  .step h3 {
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .step p {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* Обо мне */
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+  .about-photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--r-box);
+  }
+  .about-text {
+    display: grid;
+    gap: 20px;
+    max-width: 62ch;
+  }
+  .about-text > p {
+    color: var(--ink-2);
+  }
+  .about-facts {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .about-facts li {
+    display: grid;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .about-facts span {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* Контакты */
+  .contact {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 28px;
+    padding: clamp(36px, 7vw, 88px);
+    display: grid;
+    gap: 22px;
+  }
+  .contact .h2 {
+    max-width: 18ch;
+  }
+  .contact .lead {
+    color: #b9bfca;
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-light:hover {
+    background: #e9ecf0;
+  }
+  .btn-ghost-dark {
+    color: #fff;
+    border-color: #3a3f4a;
+  }
+  .btn-ghost-dark:hover {
+    border-color: #fff;
+  }
+
+  @media (max-width: 1020px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .hero,
+    .section-head,
+    .case,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero {
+      min-height: 0;
+    }
+    .case:nth-child(even) .case-visual {
+      order: 0;
+    }
+    .service {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .service-price {
+      justify-items: start;
+      grid-auto-flow: column;
+      gap: 14px;
+      align-items: baseline;
+    }
+    .about-photo {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-me p {
+      font-size: 14px;
+    }
+    .hero-me .sep,
+    .hero-me a[href^='mailto'] {
+      display: none;
+    }
+    .actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

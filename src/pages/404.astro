@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Страница не найдена" path="/404">
+  <section class="wrap nf">
+    <p class="eyebrow mono">404</p>
+    <h1>Такой страницы нет</h1>
+    <p class="lead">Возможно, ссылка устарела. Работы и контакты — на главной.</p>
+    <p><a class="btn btn-primary" href="/">На главную</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 60svh;
+    display: grid;
+    align-content: center;
+    gap: 18px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 56px);
+    letter-spacing: -0.035em;
+  }
+</style>
