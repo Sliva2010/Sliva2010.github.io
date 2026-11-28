@@ -187,7 +187,7 @@ const label =
     while (true) {
       log.replaceChildren();
       let panel: HTMLElement | null = null;
-      await sleep(600);
+      await sleep(1200);
       for (const step of steps) {
         let current: HTMLElement;
         if (step.kind === 'panel' && panel) {
@@ -275,6 +275,8 @@ const label =
   }
   .chat-body {
     position: relative;
+    /* Анимация перерисовывает только окно чата, не трогая раскладку страницы */
+    contain: strict;
     height: 470px;
     overflow: hidden;
     padding: 14px 12px;

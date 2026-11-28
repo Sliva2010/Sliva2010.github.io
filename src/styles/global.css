@@ -111,9 +111,6 @@ p {
 
 .section {
   padding-block: var(--section) 0;
-  /* Секции ниже первого экрана не раскладываются, пока до них не доскроллили */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1000px;
 }
 
 .mono {
