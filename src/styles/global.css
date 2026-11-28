@@ -1,6 +1,23 @@
-@import '@fontsource-variable/unbounded/index.css';
-@import '@fontsource-variable/onest/index.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
+/* Шрифты: полные variable-версии из google/fonts, обрезанные под кириллицу, латиницу, пунктуацию и ₽
+   (fonttools: instancer по нужным весам + pyftsubset). 3 файла, 108 КБ. Лицензия OFL — public/fonts. */
+@font-face {
+  font-family: 'Unbounded';
+  src: url('/fonts/unbounded.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Onest';
+  src: url('/fonts/onest.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrainsmono.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
 
 /*
   Дизайн-система
@@ -21,9 +38,9 @@
   --accent-soft: #e3f4eb;
   --tg-out: #e6f6dc;
 
-  --font-display: 'Unbounded Variable', 'Onest Variable', system-ui, sans-serif;
-  --font-body: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+  --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --r-box: 18px;
   --r-media: 14px;
@@ -94,6 +111,9 @@ p {
 
 .section {
   padding-block: var(--section) 0;
+  /* Секции ниже первого экрана не раскладываются, пока до них не доскроллили */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
 }
 
 .mono {
@@ -195,6 +215,10 @@ p {
 
 .link:hover {
   text-decoration-color: var(--accent);
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .visually-hidden {
