@@ -1,0 +1,35 @@
+name: Lighthouse
+
+on:
+  workflow_run:
+    workflows: [Deploy to GitHub Pages]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        preset: [mobile, desktop]
+    steps:
+      - name: Run Lighthouse
+        run: |
+          FLAGS=""
+          if [ "${{ matrix.preset }}" = "desktop" ]; then FLAGS="--preset=desktop"; fi
+          for page in "" "work/salon-booking-bot/"; do
+            npx -y lighthouse@13.6.0 "https://sliva2010.github.io/$page" $FLAGS --quiet \
+              --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=report.json
+            node -e '
+              const r = require("./report.json");
+              const s = Object.values(r.categories).map(c => `${c.title}: ${Math.round(c.score * 100)}`).join(" · ");
+              const a = r.audits;
+              const line = `| ${r.finalDisplayedUrl} | ${s} | LCP ${a["largest-contentful-paint"].displayValue} · TBT ${a["total-blocking-time"].displayValue} · CLS ${a["cumulative-layout-shift"].displayValue} |`;
+              console.log(line);
+              require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + "\n");
+            '
+          done
