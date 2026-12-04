@@ -37,13 +37,11 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--acc); hei
 </head>
 <body>
 <h1>Фильтры <b>охотника</b></h1>
-<p class="sub">Какие заказы присылать: Kwork, FL.ru и Telegram-каналы. Сохраните — бот применит сразу.</p>
+<p class="sub">Какие заказы присылать: Kwork и Telegram-каналы. Сохраните — бот применит сразу.</p>
 
 <div class="card">
   <div class="row"><div><div class="lbl">🟢 Kwork</div><div class="hint">Биржа проектов, отклик на сайте</div></div>
     <label class="sw"><input type="checkbox" id="kwork"><span></span></label></div>
-  <div class="row"><div><div class="lbl">🔵 FL.ru</div><div class="hint">Программирование и сайты, отклик на сайте</div></div>
-    <label class="sw"><input type="checkbox" id="fl"><span></span></label></div>
   <div class="row"><div><div class="lbl">✉️ Telegram-каналы</div><div class="hint">Заказчик оставил свой @ — пишете в личку</div></div>
     <label class="sw"><input type="checkbox" id="telegram"><span></span></label></div>
 </div>
@@ -78,10 +76,10 @@ const tg = window.Telegram?.WebApp;
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const st = {
-  kwork: q.get('kwork') !== '0', fl: q.get('fl') !== '0', telegram: q.get('telegram') !== '0', drafts: q.get('drafts') !== '0',
+  kwork: q.get('kwork') !== '0', fl: false, telegram: q.get('telegram') !== '0', drafts: q.get('drafts') !== '0',
   max_age_h: +(q.get('max_age_h') || 72), max_offers: +(q.get('max_offers') || 20), min_price: +(q.get('min_price') || 500),
 };
-for (const k of ['kwork', 'fl', 'telegram', 'drafts']) { $(k).checked = st[k]; $(k).onchange = () => { st[k] = $(k).checked; tg?.HapticFeedback?.selectionChanged(); }; }
+for (const k of ['kwork', 'telegram', 'drafts']) { $(k).checked = st[k]; $(k).onchange = () => { st[k] = $(k).checked; tg?.HapticFeedback?.selectionChanged(); }; }
 const render = () => {
   $('offers_v').textContent = `до ${st.max_offers}`;
   $('price_v').textContent = `от ${st.min_price.toLocaleString('ru-RU')} ₽`;
