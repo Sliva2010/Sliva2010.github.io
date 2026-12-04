@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Фильтры охотника</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face { font-family: U; src: url(/fonts/unbounded.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: O; src: url(/fonts/onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #08080a; --card: #131316; --line: rgba(243,239,232,.1); --fg: #f3efe8; --mute: #a39e96; --acc: #ff5a1f; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.4 O, system-ui, sans-serif; padding: 20px 16px 110px; }
+h1 { font: 700 26px/1.1 U, sans-serif; letter-spacing: -.02em; }
+h1 b { color: var(--acc); font-weight: 700; }
+.sub { color: var(--mute); margin: 8px 0 22px; font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row + .row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lbl { font-weight: 600; }
+.hint { color: var(--mute); font-size: 13px; margin-top: 2px; }
+.val { font: 600 18px U, sans-serif; color: var(--acc); white-space: nowrap; }
+input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--acc); height: 28px; }
+.sw { position: relative; width: 52px; height: 32px; flex: none; }
+.sw input { opacity: 0; width: 0; height: 0; }
+.sw span { position: absolute; inset: 0; border-radius: 99px; background: #2a2a30; transition: .2s; }
+.sw span::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #f3efe8; transition: .2s; }
+.sw input:checked + span { background: var(--acc); }
+.sw input:checked + span::after { transform: translateX(20px); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; }
+.chip.on { background: var(--acc); border-color: var(--acc); color: #08080a; font-weight: 600; }
+#save { position: fixed; left: 16px; right: 16px; bottom: 18px; padding: 16px; border: 0; border-radius: 16px; background: var(--acc); color: #08080a; font: 700 16px U, sans-serif; }
+.tg #save { display: none; }
+</style>
+</head>
+<body>
+<h1>Фильтры <b>охотника</b></h1>
+<p class="sub">Какие заказы присылать. Сохраните — бот применит сразу.</p>
+
+<div class="card">
+  <div class="row"><div><div class="lbl">🟢 Kwork</div><div class="hint">Биржа проектов, отклик на сайте</div></div>
+    <label class="sw"><input type="checkbox" id="kwork"><span></span></label></div>
+  <div class="row"><div><div class="lbl">✉️ Telegram-каналы</div><div class="hint">Заказчик оставил свой @ — пишете в личку</div></div>
+    <label class="sw"><input type="checkbox" id="telegram"><span></span></label></div>
+</div>
+
+<div class="card">
+  <div class="row"><div><div class="lbl">⏱ Свежесть заказа</div><div class="hint">Не старше</div></div><div class="val" id="age_v"></div></div>
+  <div class="chips" id="age">
+    <button class="chip" data-v="6">6 часов</button><button class="chip" data-v="24">1 день</button>
+    <button class="chip" data-v="48">2 дня</button><button class="chip" data-v="72">3 дня</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row"><div><div class="lbl">👥 Откликов на Kwork</div><div class="hint">Меньше — выше шанс</div></div><div class="val" id="offers_v"></div></div>
+  <input type="range" id="max_offers" min="3" max="60" step="1">
+</div>
+
+<div class="card">
+  <div class="row"><div><div class="lbl">💰 Бюджет на Kwork</div><div class="hint">Не меньше</div></div><div class="val" id="price_v"></div></div>
+  <input type="range" id="min_price" min="0" max="20000" step="500">
+</div>
+
+<div class="card">
+  <div class="row"><div><div class="lbl">✍️ Черновик отклика</div><div class="hint">GigaChat пишет ответ под заказ</div></div>
+    <label class="sw"><input type="checkbox" id="drafts"><span></span></label></div>
+</div>
+
+<button id="save">Сохранить</button>
+
+<script>
+const tg = window.Telegram?.WebApp;
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const st = {
+  kwork: q.get('kwork') !== '0', telegram: q.get('telegram') !== '0', drafts: q.get('drafts') !== '0',
+  max_age_h: +(q.get('max_age_h') || 72), max_offers: +(q.get('max_offers') || 20), min_price: +(q.get('min_price') || 500),
+};
+for (const k of ['kwork', 'telegram', 'drafts']) { $(k).checked = st[k]; $(k).onchange = () => { st[k] = $(k).checked; tg?.HapticFeedback?.selectionChanged(); }; }
+const render = () => {
+  $('offers_v').textContent = `до ${st.max_offers}`;
+  $('price_v').textContent = `от ${st.min_price.toLocaleString('ru-RU')} ₽`;
+  $('age_v').textContent = st.max_age_h < 24 ? `${st.max_age_h} ч` : `${st.max_age_h / 24} дн`;
+  document.querySelectorAll('#age .chip').forEach((c) => c.classList.toggle('on', +c.dataset.v === st.max_age_h));
+};
+$('max_offers').value = st.max_offers; $('min_price').value = st.min_price;
+$('max_offers').oninput = (e) => { st.max_offers = +e.target.value; render(); };
+$('min_price').oninput = (e) => { st.min_price = +e.target.value; render(); };
+document.querySelectorAll('#age .chip').forEach((c) => c.onclick = () => { st.max_age_h = +c.dataset.v; tg?.HapticFeedback?.selectionChanged(); render(); });
+render();
+const save = () => { tg?.HapticFeedback?.notificationOccurred('success'); tg ? tg.sendData(JSON.stringify(st)) : alert(JSON.stringify(st)); };
+$('save').onclick = save;
+if (tg?.initData !== undefined && tg.platform !== 'unknown') {
+  document.body.classList.add('tg');
+  tg.ready(); tg.expand();
+  tg.setHeaderColor?.('#08080a'); tg.setBackgroundColor?.('#08080a');
+  tg.MainButton.setParams({ text: 'Сохранить фильтры', color: '#ff5a1f', text_color: '#08080a', is_visible: true });
+  tg.MainButton.onClick(save);
+}
+</script>
+</body>
+</html>
