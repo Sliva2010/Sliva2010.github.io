@@ -3,236 +3,358 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>NextUP Match — демо подбора SMM-специалиста</title>
-<meta name="description" content="Демо-концепт: подбор SMM-специалиста для недвижимости за 60 секунд — разбор задачи, мэтч с объяснением, контакт и сделка внутри платформы." />
+<title>NextUP · подбор SMM для недвижимости — демо</title>
+<meta name="description" content="Демо: заказчик пишет задачу своими словами, а подбор SMM-специалистов перестраивается прямо во время набора." />
 <meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #f5f4f0; --card: #ffffff; --ink: #14161c; --muted: #6b6f7b; --line: #e4e2dc;
-    --accent: #3d2bff; --accent-2: #ff5a36; --ok: #12a150; --soft: #eceaff;
-    --r: 18px; --shadow: 0 1px 0 rgba(20,22,28,.04), 0 12px 32px -18px rgba(20,22,28,.25);
+    --paper: #eceef0;      /* холодный бетон — фон */
+    --sheet: #f7f8f9;      /* лист чертежа */
+    --ink: #161a20;
+    --muted: #5d6671;
+    --rule: #cfd4da;
+    --blue: #2a54c4;       /* синька чертежа — единственный акцент */
+    --blue-soft: #dfe6f7;
+    --font: "Onest", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
-  .logo { font-weight: 800; letter-spacing: -.02em; font-size: 20px; }
-  .logo b { color: var(--accent); }
-  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; background: var(--card); }
-  .hero { padding: 40px 0 28px; }
-  h1 { font-size: clamp(34px, 6vw, 64px); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 16px; max-width: 14ch; }
-  h1 em { font-style: normal; color: var(--accent); }
-  .lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 52ch; margin: 0 0 28px; }
-  .ask { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 10px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: flex-end; max-width: 760px; }
-  .ask textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 18px; padding: 12px 14px; min-height: 56px; background: transparent; color: var(--ink); }
-  .btn { border: 0; border-radius: 16px; padding: 15px 22px; font: inherit; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; white-space: nowrap; transition: transform .15s ease, box-shadow .15s ease; }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px var(--accent); }
-  .btn.ghost { background: var(--soft); color: var(--accent); }
-  .btn.dark { background: var(--ink); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 760px; }
-  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 13px; font-size: 14px; cursor: pointer; color: var(--ink); }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
-  section { padding: 22px 0; }
-  .hidden { display: none !important; }
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 12px; font-weight: 700; }
-  .brief { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; }
-  .pill small { display: block; color: var(--muted); font-size: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; animation: up .45s ease both; }
-  .card:nth-child(2) { animation-delay: .08s; } .card:nth-child(3) { animation-delay: .16s; }
-  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .who { display: flex; gap: 12px; align-items: center; }
-  .ava { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; color: #fff; }
-  .who b { display: block; font-size: 17px; }
-  .who span { color: var(--muted); font-size: 14px; }
-  .score { margin-left: auto; text-align: right; }
-  .score b { font-size: 24px; color: var(--accent); letter-spacing: -.02em; }
-  .score span { display: block; font-size: 12px; color: var(--muted); }
-  .why { margin: 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 6px; }
-  .why li::before { content: "✓"; color: var(--ok); font-weight: 800; margin-right: 8px; }
-  .case { background: var(--bg); border-radius: 12px; padding: 12px; font-size: 14px; }
-  .case b { display: block; }
-  .metrics { display: flex; gap: 14px; margin-top: 6px; }
-  .metrics div { font-size: 12px; color: var(--muted); }
-  .metrics div b { font-size: 16px; color: var(--ink); display: block; }
-  .row { display: flex; gap: 8px; margin-top: auto; }
-  .row .btn { flex: 1; padding: 12px; font-size: 14px; }
-  .note { font-size: 13px; color: var(--muted); }
-  .panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-  .kpi b { font-size: 28px; letter-spacing: -.03em; display: block; }
-  .kpi span { font-size: 13px; color: var(--muted); }
-  .kpi i { font-style: normal; font-size: 12px; color: var(--ok); font-weight: 700; }
-  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 10px; }
-  .bar div { height: 100%; background: linear-gradient(90deg, var(--accent), #7a6bff); border-radius: 99px; }
-  .modal { position: fixed; inset: 0; background: rgba(20,22,28,.45); display: grid; place-items: end center; z-index: 10; }
-  .sheet { background: var(--card); width: min(560px, 100%); border-radius: 24px 24px 0 0; padding: 24px 22px calc(24px + env(safe-area-inset-bottom)); animation: up .3s ease both; }
-  .sheet h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; }
-  .steps { display: grid; gap: 10px; margin: 16px 0; }
-  .step { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
-  .step span { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
-  .chat { display: grid; gap: 8px; margin: 14px 0; }
-  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 15px; }
-  .msg.me { background: var(--accent); color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
-  .msg.them { background: var(--bg); border-bottom-left-radius: 4px; }
-  footer { padding: 30px 0 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 20px; }
-  footer a { color: var(--accent); }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .panel { grid-template-columns: 1fr 1fr; } .ask { flex-direction: column; align-items: stretch; } }
+  html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+  body {
+    margin: 0; color: var(--ink); font: 400 16px/1.55 var(--font);
+    background:
+      linear-gradient(var(--paper), var(--paper)) padding-box,
+      var(--paper);
+    background-image:
+      linear-gradient(to right, rgba(42, 84, 196, .055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(42, 84, 196, .055) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; color: var(--muted); }
+
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0 0; }
+  .brand { font-weight: 800; font-size: 19px; letter-spacing: -.02em; text-decoration: none; }
+  .brand span { color: var(--blue); }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; padding: 64px 0 56px; align-items: start; }
+  h1 { font-weight: 800; font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin: 0 0 18px; max-width: 13ch; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 44ch; margin: 0 0 30px; }
+
+  /* поле с подсветкой распознанных слов: слой подсветки под прозрачным textarea */
+  .field { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; }
+  .field:focus-within { border-color: var(--blue); }
+  .field .hl, .field textarea {
+    font: 500 21px/1.5 var(--font); letter-spacing: -.01em; padding: 18px 20px; margin: 0;
+    white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; min-height: 150px; width: 100%;
+  }
+  .field .hl { position: absolute; inset: 0; color: transparent; pointer-events: none; }
+  .field textarea { position: relative; display: block; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); caret-color: var(--blue); }
+  .hl mark { color: transparent; border-radius: 4px; background: var(--blue-soft); box-shadow: 0 2px 0 var(--blue); }
+  .hint { display: block; margin: 10px 2px 0; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 2px 0; min-height: 22px; }
+  .tokens span b { font-family: var(--font); font-weight: 600; color: var(--ink); font-size: 14px; margin-left: 6px; letter-spacing: 0; }
+  .tries { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tries button { font: 500 14px/1 var(--font); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+  .tries button:hover { border-color: var(--ink); }
+
+  /* рейтинг: строки, а не карточки; перестраивается при наборе */
+  .board { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+  .board-head { display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .item { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--rule); cursor: pointer; background: var(--sheet); will-change: transform; }
+  .item:last-child { border-bottom: 0; }
+  .item:hover { background: #fff; }
+  .item[aria-selected="true"] { background: #fff; box-shadow: inset 3px 0 0 var(--blue); }
+  .photo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--rule);  }
+  .item h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .item p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+  .fit { text-align: right; min-width: 64px; }
+  .fit b { font: 500 19px/1 var(--mono); color: var(--ink); }
+  .fit .line { height: 3px; background: var(--rule); margin-top: 8px; border-radius: 2px; overflow: hidden; }
+  .fit .line i { display: block; height: 100%; background: var(--blue); transition: width .4s ease; }
+  .item[data-rank="1"] .fit b { color: var(--blue); }
+
+  /* разбор выбранного специалиста */
+  .detail { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; padding: 8px 0 72px; border-top: 1px solid var(--rule); padding-top: 48px; }
+  .detail h2 { font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: -.03em; margin: 8px 0 14px; }
+  .reasons { list-style: none; padding: 0; margin: 0; }
+  .reasons li { padding: 12px 0; border-top: 1px solid var(--rule); display: flex; gap: 14px; }
+  .reasons li .mono { min-width: 92px; padding-top: 2px; }
+  .case { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 24px; }
+  .case h4 { margin: 4px 0 6px; font-size: 20px; letter-spacing: -.02em; }
+  .case p { margin: 0 0 18px; color: var(--muted); }
+  .nums { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; border-top: 1px solid var(--rule); padding-top: 16px; }
+  .nums b { display: block; font: 500 28px/1.1 var(--mono); letter-spacing: -.02em; }
+  .nums span { font-size: 13px; color: var(--muted); }
+  .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .btn { font: 600 15px/1 var(--font); border-radius: 12px; padding: 15px 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; transition: transform .15s ease; }
+  .btn:active { transform: translateY(1px); }
+  .btn.line { background: transparent; color: var(--ink); }
+
+  /* сделка внутри платформы — настоящая последовательность, поэтому с шагами */
+  .flow { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; padding: 48px 0 72px; border-top: 1px solid var(--rule); }
+  .flow h2 { font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: -.03em; margin: 8px 0 14px; max-width: 16ch; }
+  .flow > div > p { color: var(--muted); max-width: 42ch; }
+  .chat { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+  .bubble { max-width: 78%; padding: 11px 14px; border-radius: 14px; font-size: 15px; line-height: 1.45; opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; }
+  .bubble.show { opacity: 1; transform: none; }
+  .bubble.me { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.them { background: #fff; border: 1px solid var(--rule); border-bottom-left-radius: 4px; }
+  .bubble.sys { justify-self: center; max-width: 100%; background: var(--blue-soft); color: var(--blue); font: 500 12.5px/1.4 var(--mono); border-radius: 8px; }
+
+  .metrics { border-top: 1px solid var(--rule); padding: 40px 0 64px; }
+  .metrics table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .metrics td { padding: 14px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  .metrics td:first-child { width: 46%; }
+  .metrics td b { font: 500 22px/1 var(--mono); }
+  .metrics td .mono { margin-left: 10px; }
+  footer { padding: 24px 0 40px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  .dialog { position: fixed; inset: 0; background: rgba(22, 26, 32, .4); display: grid; place-items: center; padding: 20px; z-index: 5; }
+  .dialog[hidden] { display: none; }
+  .dialog .box { background: var(--sheet); border-radius: 16px; padding: 26px; max-width: 440px; width: 100%; }
+  .dialog h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
+  .dialog p { margin: 0 0 18px; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 18px; }
+    .stage, .detail, .flow { grid-template-columns: 1fr; gap: 32px; }
+    .stage { padding-top: 36px; }
+    .field .hl, .field textarea { font-size: 18px; min-height: 130px; }
+    .nums { grid-template-columns: repeat(3, 1fr); gap: 8px 16px; }
+    .nums b { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">Next<b>UP</b> Match</div>
-    <div class="tag">демо-концепт</div>
+    <a class="brand" href="#">Next<span>UP</span></a>
+    <span class="mono">демо подбора · не боевые данные</span>
   </header>
 
-  <div class="hero">
-    <h1>SMM-специалист для недвижимости <em>за 60 секунд</em></h1>
-    <p class="lead">Опишите задачу одной строкой — система разберёт её, подберёт специалистов с кейсами в вашей нише и объяснит, почему именно они.</p>
-    <form class="ask" id="ask">
-      <textarea id="q" rows="1" placeholder="Например: нужен SMM для ЖК бизнес-класса в Казани, Reels и Telegram, бюджет 60 тыс."></textarea>
-      <button class="btn" type="submit">Подобрать</button>
-    </form>
-    <div class="chips" id="examples">
-      <button class="chip" type="button">SMM для ЖК в Казани, Reels, до 60 тыс.</button>
-      <button class="chip" type="button">Telegram-канал для агентства недвижимости в Москве</button>
-      <button class="chip" type="button">Заявки на коттеджный посёлок под Краснодаром через VK</button>
-      <button class="chip" type="button">Риэлтор в Новосибирске, личный бренд в Instagram</button>
-    </div>
-  </div>
+  <main>
+    <section class="stage">
+      <div>
+        <h1>Напишите, кто нужен. Мы поймём с полуслова.</h1>
+        <p class="sub">Застройщик или риэлтор пишет задачу своими словами — подбор перестраивается прямо во время набора и объясняет, почему первым стоит именно этот специалист.</p>
+        <div class="field">
+          <div class="hl" id="hl" aria-hidden="true"></div>
+          <textarea id="q" rows="3" spellcheck="false" aria-label="Задача для SMM-специалиста">Нужен SMM для ЖК комфорт-класса в Казани, в основном Reels и телеграм-канал, бюджет до 60 тыс в месяц</textarea>
+        </div>
+        <span class="hint mono">подсвечено то, что система поняла</span>
+        <div class="tokens mono" id="tokens"></div>
+        <div class="tries">
+          <span class="mono">или попробуйте:</span>
+          <button type="button">Коттеджный посёлок под Краснодаром, заявки из ВК</button>
+          <button type="button">Агентство в Москве, ведение телеграм-канала</button>
+          <button type="button">Риэлтор, Новосибирск, личный бренд в инсте</button>
+        </div>
+      </div>
 
-  <section id="briefBox" class="hidden">
-    <p class="label">Разбор задачи</p>
-    <div class="brief" id="brief"></div>
-  </section>
+      <div class="board" aria-live="polite">
+        <div class="board-head"><span class="mono">подходят под задачу</span><span class="mono" id="count"></span></div>
+        <ul class="list" id="list" role="listbox" aria-label="Специалисты"></ul>
+      </div>
+    </section>
 
-  <section id="resultBox" class="hidden">
-    <p class="label" id="resultLabel">Подходящие специалисты</p>
-    <div class="grid" id="results"></div>
-    <p class="note">Контакты открываются после оплаты от 190 ₽ — работа и оплата идут внутри платформы через безопасную сделку.</p>
-  </section>
+    <section class="detail" id="detail"></section>
 
-  <section>
-    <p class="label">Для команды NextUP — что видно в админке</p>
-    <div class="panel">
-      <div class="kpi"><b id="k1">170</b><span>мэтчей за всё время</span> <i>+12 за неделю</i></div>
-      <div class="kpi"><b>34%</b><span>мэтч → открытие контакта</span><div class="bar"><div style="width:34%"></div></div></div>
-      <div class="kpi"><b>71%</b><span>сделок остаются внутри платформы</span><div class="bar"><div style="width:71%"></div></div></div>
-      <div class="kpi"><b>2,4 ч</b><span>среднее время до первого ответа SMM</span></div>
-    </div>
-    <p class="note">Ключевая метрика — доля сделок внутри платформы: чат, созвон и оплата в NextUP, чтобы специалист и заказчик не уходили в личку.</p>
-  </section>
+    <section class="flow">
+      <div>
+        <span class="mono">после мэтча</span>
+        <h2>Переписка, созвон и оплата остаются в NextUP</h2>
+        <p>Заказчику не нужно уходить в личку: договорённости фиксируются в чате, деньги резервируются до приёмки, специалист получает оплату через платформу.</p>
+      </div>
+      <div class="chat" id="chat"></div>
+    </section>
+
+    <section class="metrics">
+      <span class="mono">что видит команда NextUP · за последние 30 дней</span>
+      <table>
+        <tr><td>Мэтчи по заявкам</td><td><b>173</b><span class="mono">+19 к прошлому месяцу</span></td></tr>
+        <tr><td>Мэтч → открытие контакта</td><td><b>36,4%</b><span class="mono">63 открытия по 190 ₽</span></td></tr>
+        <tr><td>Сделки, оставшиеся внутри платформы</td><td><b>58,7%</b><span class="mono">цель квартала — 70%</span></td></tr>
+        <tr><td>Первый ответ специалиста</td><td><b>2 ч 18 мин</b><span class="mono">медиана</span></td></tr>
+      </table>
+    </section>
+  </main>
 
   <footer>
-    Демо-концепт для NextUP: данные специалистов вымышленные, логика подбора работает прямо в браузере.
-    Разработчик — Вячеслав Маркешкин · <a href="https://sliva2010.github.io/">портфолио</a>
+    <span class="mono">Демо для NextUP: специалисты и кейсы вымышленные, подбор считается в браузере.</span>
+    <span class="mono">Разработка — Вячеслав Маркешкин · <a href="https://sliva2010.github.io/">портфолио</a></span>
   </footer>
 </div>
 
-<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="dialog" id="dialog" hidden><div class="box" id="dialogBox"></div></div>
 
 <script>
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = (s) => document.querySelector(s);
-const SEGMENTS = [
-  { key: 'build', name: 'Застройщик / ЖК', re: /жк|новостро|застройщ|квартир|комплекс/i },
-  { key: 'country', name: 'Загородная недвижимость', re: /коттедж|загород|посёл|посел|дом[аов]? |участ/i },
-  { key: 'agency', name: 'Агентство недвижимости', re: /агентств|агентст/i },
-  { key: 'realtor', name: 'Риэлтор · личный бренд', re: /риэлт|риелт|личн[а-я]* бренд|эксперт/i },
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const money = (n) => n.toLocaleString('ru-RU') + ' ₽';
+
+const RULES = [
+  { type: 'ниша', re: /жк|новостро[а-я]*|застройщ[а-я]*|квартир[а-я]*/gi, val: 'build', label: 'новостройки' },
+  { type: 'ниша', re: /коттедж[а-я]*|загородн[а-я]*|пос[её]л[а-я]*|участ[а-я]*/gi, val: 'country', label: 'загородная' },
+  { type: 'ниша', re: /агентств[а-я]*/gi, val: 'agency', label: 'агентство' },
+  { type: 'ниша', re: /риэлт[а-я]*|риелт[а-я]*|личн[а-я]* бренд[а-я]*/gi, val: 'realtor', label: 'риэлтор' },
+  { type: 'канал', re: /reels|рилс[а-я]*/gi, val: 'Reels' },
+  { type: 'канал', re: /телеграм[а-я-]*|telegram|тг-?канал[а-я]*/gi, val: 'Telegram' },
+  { type: 'канал', re: /\bвк\b|вконтакт[а-я]*|\bvk\b/gi, val: 'VK' },
+  { type: 'канал', re: /инст[а-я]*|instagram/gi, val: 'Instagram' },
+  { type: 'город', re: /казан[а-я]*|москв[а-я]*|краснодар[а-я]*|новосибирск[а-я]*|екатеринбург[а-я]*|сочи|тюмен[а-я]*|санкт-петербург[а-я]*|питер[а-я]*/gi },
+  { type: 'бюджет', re: /(до|от)?\s?\d[\d\s]{0,6}\s?(тыс[а-я.]*|к\b|000\s?₽?)/gi },
+  { type: 'класс', re: /комфорт[а-я-]*|бизнес-класс[а-я]*|премиум[а-я]*|элит[а-я]*/gi },
 ];
-const CHANNELS = [['Reels', /reels|рилс|видео/i], ['Telegram', /telegram|телеграм|тг\b/i], ['VK', /\bvk\b|вк\b|вконтакт/i], ['Instagram', /instagram|инстаграм|инст/i]];
-const CITIES = ['Москва', 'Санкт-Петербург', 'Казань', 'Краснодар', 'Новосибирск', 'Екатеринбург', 'Сочи', 'Тюмень', 'Уфа', 'Самара'];
+const CITY = { казан: 'Казань', москв: 'Москва', краснод: 'Краснодар', новоси: 'Новосибирск', екатер: 'Екатеринбург', сочи: 'Сочи', тюмен: 'Тюмень', санкт: 'Санкт-Петербург', питер: 'Санкт-Петербург' };
+
 const PEOPLE = [
-  { name: 'Анна Белова', ini: 'АБ', color: '#3d2bff', seg: ['build', 'agency'], ch: ['Reels', 'Telegram', 'VK'], cities: ['Казань', 'Москва'], price: 55000, years: 4,
-    case: { t: 'ЖК бизнес-класса, Казань', a: 'Reels + Telegram-канал проекта', m: [['214', 'заявок за 2 мес.'], ['680 ₽', 'стоимость заявки'], ['+3,1 тыс.', 'подписчиков']] } },
-  { name: 'Игорь Санин', ini: 'ИС', color: '#ff5a36', seg: ['country', 'build'], ch: ['VK', 'Reels'], cities: ['Краснодар', 'Сочи'], price: 45000, years: 5,
-    case: { t: 'Коттеджный посёлок, Краснодар', a: 'VK-реклама + контент о стройке', m: [['96', 'заявок на просмотр'], ['1 120 ₽', 'стоимость заявки'], ['11', 'продаж участков']] } },
-  { name: 'Мария Котова', ini: 'МК', color: '#12a150', seg: ['realtor', 'agency'], ch: ['Instagram', 'Telegram'], cities: ['Москва', 'Санкт-Петербург', 'Новосибирск'], price: 35000, years: 3,
-    case: { t: 'Личный бренд риэлтора, Москва', a: 'Instagram + прогревы в Telegram', m: [['38', 'обращений в месяц'], ['×2,4', 'рост охватов'], ['7', 'сделок за квартал']] } },
-  { name: 'Олег Рябов', ini: 'ОР', color: '#14161c', seg: ['agency', 'build'], ch: ['Telegram', 'VK'], cities: ['Новосибирск', 'Екатеринбург', 'Тюмень'], price: 40000, years: 6,
-    case: { t: 'Агентство, Новосибирск', a: 'Telegram-канал + чат-бот подбора квартир', m: [['5,2 тыс.', 'подписчиков'], ['140', 'лидов из бота'], ['−35%', 'стоимость лида']] } },
-  { name: 'Дарья Зуева', ini: 'ДЗ', color: '#b13dff', seg: ['country', 'realtor'], ch: ['Reels', 'Instagram'], cities: ['Сочи', 'Краснодар', 'Москва'], price: 50000, years: 4,
-    case: { t: 'Загородные дома, Сочи', a: 'Reels-обзоры объектов', m: [['1,8 млн', 'просмотров'], ['63', 'заявки'], ['4', 'продажи за 2 мес.']] } },
+  { id: 'sh', name: 'Алина Шерстнёва', photo: 'women/68', from: 'Казань', seg: ['build'], ch: ['Reels', 'Telegram'], cities: ['Казань', 'Москва'], price: 58000, years: 4,
+    note: 'новостройки · Reels и Telegram', case: { t: 'ЖК «Тимирязевский квартал», Казань', a: 'Вела Reels с прогулками по стройке и Telegram-канал проекта. Заявки шли на просмотр шоурума.', n: [['213', 'заявок за 9 недель'], ['674 ₽', 'стоимость заявки'], ['17', 'бронирований']] } },
+  { id: 'ga', name: 'Тимур Галиев', photo: 'men/32', from: 'Краснодар', seg: ['country', 'build'], ch: ['VK', 'Reels'], cities: ['Краснодар', 'Сочи'], price: 46000, years: 5,
+    note: 'загородные посёлки · VK', case: { t: 'КП «Сосновый берег», Краснодарский край', a: 'Таргет во ВКонтакте и ролики о ходе стройки, лиды — на экскурсию по посёлку.', n: [['97', 'заявок на экскурсию'], ['1 136 ₽', 'стоимость заявки'], ['11', 'проданных участков']] } },
+  { id: 'la', name: 'Ксения Ладыгина', photo: 'women/44', from: 'Москва', seg: ['realtor', 'agency'], ch: ['Instagram', 'Telegram'], cities: ['Москва', 'Санкт-Петербург', 'Новосибирск'], price: 37000, years: 3,
+    note: 'личный бренд риэлторов', case: { t: 'Личный бренд риэлтора, Москва', a: 'Инстаграм с разборами сделок и прогрев в Telegram. Обращения — напрямую в директ риэлтора.', n: [['41', 'обращение в месяц'], ['×2,3', 'рост охватов'], ['7', 'сделок за квартал']] } },
+  { id: 'er', name: 'Роман Ершов', photo: 'men/46', from: 'Новосибирск', seg: ['agency', 'build'], ch: ['Telegram', 'VK'], cities: ['Новосибирск', 'Екатеринбург', 'Тюмень'], price: 42000, years: 6,
+    note: 'агентства · Telegram-каналы', case: { t: 'Агентство «Квадрат», Новосибирск', a: 'Telegram-канал с подборками квартир и чат-бот, который отвечает по объектам ночью.', n: [['5 240', 'подписчиков'], ['138', 'лидов из бота'], ['−34%', 'к стоимости лида']] } },
+  { id: 'mu', name: 'Вера Мусатова', photo: 'women/21', from: 'Сочи', seg: ['country', 'realtor'], ch: ['Reels', 'Instagram'], cities: ['Сочи', 'Краснодар', 'Москва'], price: 51000, years: 4,
+    note: 'загородные дома · Reels', case: { t: 'Дома у моря, Сочи', a: 'Reels-обзоры объектов с ценой в первом кадре. Заявки — на онлайн-показ.', n: [['1,8 млн', 'просмотров'], ['64', 'заявки'], ['4', 'продажи за 2 месяца']] } },
+  { id: 'ko', name: 'Глеб Корнилов', photo: 'men/75', from: 'Екатеринбург', seg: ['build', 'agency'], ch: ['VK', 'Telegram'], cities: ['Екатеринбург', 'Тюмень'], price: 39000, years: 3,
+    note: 'новостройки · VK и Telegram', case: { t: 'ЖК «Уральские сады», Екатеринбург', a: 'Сообщество ВКонтакте с ходом стройки и розыгрыш консультаций в Telegram.', n: [['156', 'заявок'], ['812 ₽', 'стоимость заявки'], ['9', 'бронирований']] } },
 ];
 
-function parse(q) {
-  const seg = SEGMENTS.find((s) => s.re.test(q)) || SEGMENTS[0];
-  const ch = CHANNELS.filter(([, re]) => re.test(q)).map(([n]) => n);
-  const city = CITIES.find((c) => q.toLowerCase().includes(c.toLowerCase().slice(0, 5))) || '';
-  const m = q.match(/(\d[\d\s]*)\s*(тыс|к\b|000)/i);
-  const budget = m ? parseInt(m[1].replace(/\s/g, ''), 10) * (/тыс|к/i.test(m[2]) ? 1000 : 1) : 0;
-  return { seg, ch: ch.length ? ch : ['Reels', 'Telegram'], city, budget };
+function parse(text) {
+  const marks = [], brief = { seg: null, segLabel: '', ch: [], city: '', budget: 0, cls: '' };
+  for (const r of RULES) {
+    for (const m of text.matchAll(r.re)) {
+      const word = m[0].trim(); if (!word) continue;
+      const start = m.index + m[0].indexOf(word);
+      if (marks.some((x) => start < x.end && start + word.length > x.start)) continue;
+      marks.push({ start, end: start + word.length });
+      if (r.type === 'ниша' && !brief.seg) { brief.seg = r.val; brief.segLabel = r.label; }
+      if (r.type === 'канал' && !brief.ch.includes(r.val)) brief.ch.push(r.val);
+      if (r.type === 'город' && !brief.city) brief.city = CITY[Object.keys(CITY).find((k) => word.toLowerCase().startsWith(k))] || word;
+      if (r.type === 'класс' && !brief.cls) brief.cls = word.toLowerCase();
+      if (r.type === 'бюджет' && !brief.budget) {
+        const n = parseInt(word.replace(/[^\d]/g, ''), 10);
+        brief.budget = /тыс|к\b/i.test(word) ? n * 1000 : n;
+      }
+    }
+  }
+  marks.sort((a, b) => a.start - b.start);
+  return { marks, brief };
 }
 
 function score(p, b) {
-  let s = 52, why = [];
-  if (p.seg[0] === b.seg.key) { s += 22; why.push(`основной профиль — ${b.seg.name.toLowerCase()}`); }
-  else if (p.seg.includes(b.seg.key)) { s += 12; why.push(`есть кейсы в нише «${b.seg.name}»`); }
+  let s = 40; const why = [];
+  if (b.seg && p.seg[0] === b.seg) { s += 24; why.push(['ниша', `основной профиль — ${b.segLabel}`]); }
+  else if (b.seg && p.seg.includes(b.seg)) { s += 13; why.push(['ниша', `есть проекты: ${b.segLabel}`]); }
   const hit = b.ch.filter((c) => p.ch.includes(c));
-  if (hit.length) { s += 8 * hit.length; why.push(`ведёт ${hit.join(' и ')}`); }
-  if (b.city && p.cities.includes(b.city)) { s += 10; why.push(`работал с объектами в городе ${b.city}`); }
-  if (b.budget) { if (p.price <= b.budget) { s += 6; why.push(`укладывается в бюджет: от ${p.price.toLocaleString('ru')} ₽/мес`); } else s -= 8; }
-  why.push(`${p.years} года в недвижимости, кейсы проверены`);
-  return { s: Math.min(98, s), why: why.slice(0, 4) };
+  if (hit.length) { s += 9 * hit.length; why.push(['каналы', `ведёт ${hit.join(' и ')}`]); }
+  if (b.city && p.cities.includes(b.city)) { s += 11; why.push(['город', b.city === p.from ? `живёт и работает в городе ${b.city}` : `вёл объекты в городе ${b.city}`]); }
+  if (b.budget) {
+    if (p.price <= b.budget) { s += 7; why.push(['бюджет', `от ${money(p.price)} в месяц — укладывается`]); }
+    else { s -= 9; why.push(['бюджет', `от ${money(p.price)} — выше вашего бюджета`]); }
+  }
+  why.push(['опыт', `${p.years} ${p.years < 5 ? 'года' : 'лет'} в недвижимости, кейс проверен командой`]);
+  return { s: Math.max(18, Math.min(97, s + (p.years % 3))), why };
 }
 
-function render(q) {
-  const b = parse(q);
-  $('#brief').innerHTML = [
-    ['Ниша', b.seg.name], ['Каналы', b.ch.join(', ')], ['Город', b.city || 'любой'],
-    ['Бюджет', b.budget ? `до ${b.budget.toLocaleString('ru')} ₽/мес` : 'не указан'], ['Цель', 'заявки, а не просто посты'],
-  ].map(([k, v]) => `<div class="pill"><small>${k}</small>${v}</div>`).join('');
-  const top = PEOPLE.map((p) => ({ p, ...score(p, b) })).sort((x, y) => y.s - x.s).slice(0, 3);
-  $('#results').innerHTML = top.map(({ p, s, why }, i) => `
-    <article class="card">
-      <div class="who"><div class="ava" style="background:${p.color}">${p.ini}</div>
-        <div><b>${p.name}</b><span>SMM в недвижимости · от ${p.price.toLocaleString('ru')} ₽</span></div>
-        <div class="score"><b>${s}%</b><span>совпадение</span></div></div>
-      <ul class="why">${why.map((w) => `<li>${w}</li>`).join('')}</ul>
-      <div class="case"><b>${p.case.t}</b>${p.case.a}
-        <div class="metrics">${p.case.m.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div></div>
-      <div class="row"><button class="btn" data-open="${i}">Открыть контакт · 190 ₽</button><button class="btn ghost" data-chat="${i}">Написать</button></div>
-    </article>`).join('');
-  $('#resultLabel').textContent = `Подходящие специалисты · ${top.length} из ${PEOPLE.length * 24} в базе`;
-  $('#briefBox').classList.remove('hidden');
-  $('#resultBox').classList.remove('hidden');
-  $('#briefBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  document.querySelectorAll('[data-open]').forEach((el) => el.onclick = () => deal(top[+el.dataset.open].p));
-  document.querySelectorAll('[data-chat]').forEach((el) => el.onclick = () => chat(top[+el.dataset.chat].p, b));
-  tg?.HapticFeedback?.impactOccurred('light');
+let ranked = [], selected = null;
+
+function highlight(text, marks) {
+  let html = '', i = 0;
+  for (const m of marks) { html += esc(text.slice(i, m.start)) + '<mark>' + esc(text.slice(m.start, m.end)) + '</mark>'; i = m.end; }
+  return html + esc(text.slice(i)) + '\n';
 }
 
-function sheet(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
-$('#modal').onclick = (e) => { if (e.target.id === 'modal' || e.target.dataset.close !== undefined) $('#modal').classList.add('hidden'); };
-
-function deal(p) {
-  sheet(`<h3>Контакт ${p.name}</h3><p class="note">Оплата 190 ₽ — и работа дальше идёт через безопасную сделку NextUP.</p>
-    <div class="steps">
-      <div class="step"><span>1</span>Открываете контакт и созваниваетесь по видео прямо в платформе</div>
-      <div class="step"><span>2</span>Фиксируете задачу и бюджет — деньги резервируются на платформе</div>
-      <div class="step"><span>3</span>Принимаете результат за месяц — специалист получает оплату, комиссия 7%</div>
-    </div>
-    <div class="row"><button class="btn" data-close>Оплатить 190 ₽ (демо)</button><button class="btn ghost" data-close>Позже</button></div>`);
+function renderList(b) {
+  const list = $('#list');
+  const before = new Map([...list.children].map((el) => [el.dataset.id, el.getBoundingClientRect().top]));
+  ranked = PEOPLE.map((p) => ({ p, ...score(p, b) })).sort((x, y) => y.s - x.s);
+  const top = ranked.slice(0, 5);
+  if (!selected || !top.some((r) => r.p.id === selected)) selected = top[0].p.id;
+  const existing = new Map([...list.children].map((el) => [el.dataset.id, el]));
+  list.innerHTML = '';
+  top.forEach((r, i) => {
+    const el = existing.get(r.p.id) || document.createElement('li');
+    el.className = 'item'; el.dataset.id = r.p.id; el.dataset.rank = i + 1; el.setAttribute('role', 'option'); el.tabIndex = 0;
+    el.setAttribute('aria-selected', String(r.p.id === selected));
+    el.innerHTML = `<img class="photo" alt="" loading="lazy" src="https://randomuser.me/api/portraits/${r.p.photo}.jpg">
+      <div><h3>${r.p.name}</h3><p>${r.p.note} · ${r.p.from}</p></div>
+      <div class="fit"><b>${r.s}%</b><div class="line"><i style="width:${r.s}%"></i></div></div>`;
+    el.onclick = () => select(r.p.id); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(r.p.id); } };
+    list.appendChild(el);
+  });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    [...list.children].forEach((el) => {
+      const was = before.get(el.dataset.id); if (was === undefined) return;
+      const dy = was - el.getBoundingClientRect().top; if (!dy) return;
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    });
+  }
+  $('#count').textContent = `${top.length} из 124 в базе`;
 }
 
-function chat(p, b) {
-  sheet(`<h3>Чат с ${p.name}</h3><p class="note">Переписка внутри NextUP — история, договорённости и оплата в одном месте.</p>
-    <div class="chat">
-      <div class="msg me">Здравствуйте! Нужен SMM: ${b.seg.name.toLowerCase()}${b.city ? ', ' + b.city : ''}, ${b.ch.join(' и ')}.</div>
-      <div class="msg them">Здравствуйте! Делал похожий проект — ${p.case.t.toLowerCase()}: ${p.case.m[0][0]} ${p.case.m[0][1]}. Предлагаю созвон на 15 минут — покажу стратегию на первый месяц.</div>
-      <div class="msg me">Давайте завтра в 14:00.</div>
-      <div class="msg them">Записал ✅ Ссылка на созвон придёт сюда за 10 минут.</div>
-    </div>
-    <button class="btn dark" data-close style="width:100%">Закрыть</button>`);
+function renderDetail(b) {
+  const r = ranked.find((x) => x.p.id === selected), p = r.p;
+  $('#detail').innerHTML = `
+    <div><span class="mono">почему первой стоит эта кандидатура</span>
+      <h2>${p.name}</h2>
+      <ul class="reasons">${r.why.map(([k, v]) => `<li><span class="mono">${k}</span><span>${v}</span></li>`).join('')}</ul></div>
+    <div class="case"><span class="mono">кейс из портфолио</span><h4>${p.case.t}</h4><p>${p.case.a}</p>
+      <div class="nums">${p.case.n.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="actions"><button class="btn" id="open">Открыть контакт за 190 ₽</button><button class="btn line" id="write">Написать в чате NextUP</button></div></div>`;
+  $('#open').onclick = () => dialog(`<h3>Контакт ${p.name}</h3><p>После оплаты 190 ₽ откроется профиль и кнопка видеозвонка. Деньги за работу резервируются в платформе и уходят специалисту после приёмки.</p><button class="btn" data-close>Понятно</button>`);
+  $('#write').onclick = () => { $('.flow').scrollIntoView({ behavior: 'smooth', block: 'center' }); playChat(p, b); };
 }
 
-$('#ask').onsubmit = (e) => { e.preventDefault(); const q = $('#q').value.trim() || $('#q').placeholder.replace(/^Например:\s*/, ''); render(q); };
-if (location.hash.length > 1) { const q = decodeURIComponent(location.hash.slice(1)); $('#q').value = q; render(q); }
-$('#examples').onclick = (e) => { if (e.target.classList.contains('chip')) { $('#q').value = e.target.textContent; render(e.target.textContent); } };
+function select(id) { selected = id; const b = parse($('#q').value).brief; renderList(b); renderDetail(b); tg?.HapticFeedback?.selectionChanged(); }
+
+function renderTokens(b) {
+  const parts = [['ниша', b.segLabel], ['класс', b.cls], ['каналы', b.ch.join(', ')], ['город', b.city], ['бюджет', b.budget ? `до ${money(b.budget)}` : '']];
+  $('#tokens').innerHTML = parts.filter(([, v]) => v).map(([k, v]) => `<span>${k}<b>${esc(v)}</b></span>`).join('') || '<span>опишите нишу, город, каналы и бюджет</span>';
+}
+
+let chatTimer = [];
+function playChat(p, b) {
+  chatTimer.forEach(clearTimeout); chatTimer = [];
+  const lines = [
+    ['me', `Здравствуйте! ${b.segLabel ? 'Нужен SMM, ' + b.segLabel : 'Нужен SMM'}${b.city ? ', ' + b.city : ''}${b.ch.length ? ', ' + b.ch.join(' и ') : ''}.`],
+    ['them', `Здравствуйте! Похожий проект — ${p.case.t}: ${p.case.n[0][0]} ${p.case.n[0][1]}. Могу показать, как это было устроено, — созвонимся завтра на 15 минут?`],
+    ['me', 'Давайте в 14:00.'],
+    ['sys', 'созвон завтра в 14:00 · ссылка придёт в этот чат'],
+    ['sys', `сделка: ${money(p.price)} зарезервировано до приёмки работы за месяц`],
+  ];
+  const box = $('#chat'); box.innerHTML = lines.map(([who, t]) => `<div class="bubble ${who}">${esc(t)}</div>`).join('');
+  [...box.children].forEach((el, i) => chatTimer.push(setTimeout(() => el.classList.add('show'), 250 + i * 650)));
+}
+
+function dialog(html) { $('#dialogBox').innerHTML = html; $('#dialog').hidden = false; $('#dialogBox').querySelector('button')?.focus(); }
+$('#dialog').onclick = (e) => { if (e.target.id === 'dialog' || 'close' in e.target.dataset) $('#dialog').hidden = true; };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dialog').hidden = true; });
+
+let t;
+function update() {
+  const text = $('#q').value, { marks, brief } = parse(text);
+  $('#hl').innerHTML = highlight(text, marks);
+  renderTokens(brief); renderList(brief); renderDetail(brief);
+}
+const grow = () => { const q = $('#q'); q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; };
+$('#q').addEventListener('input', () => { grow(); $('#hl').innerHTML = highlight($('#q').value, parse($('#q').value).marks); clearTimeout(t); t = setTimeout(update, 140); });
+document.querySelector('.tries').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') { $('#q').value = e.target.textContent; update(); } });
+if (location.hash.length > 1) $('#q').value = decodeURIComponent(location.hash.slice(1));
+update(); grow();
+playChat(ranked[0].p, parse($('#q').value).brief);
 </script>
 </body>
 </html>
